@@ -1,0 +1,190 @@
+<div class="accounts-container">
+  <div class="header">
+    <h2>Accounts Management</h2>
+    <div class="header-actions">
+      <div class="search-box">
+        <input 
+          type="text" 
+          placeholder="Search accounts..." 
+          [(ngModel)]="searchTerm"
+          (input)="searchAccounts()"
+          class="form-control">
+      </div>
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        <i class="fas fa-plus"></i> Add Account
+      </button>
+    </div>
+  </div>
+
+  <!-- Accounts Table -->
+  <div class="table-container" *ngIf="!loading()">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Account #</th>
+          <th>Member</th>
+          <th>Type</th>
+          <th>Balance</th>
+          <th>Interest Rate</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let account of accounts()">
+          <td>{{ account.accountNumber }}</td>
+          <td>{{ getMemberName(account.memberId) }}</td>
+          <td>
+            <span class="badge badge-info">{{ account.accountType }}</span>
+          </td>
+          <td class="currency">Le {{ account.balance | number:'1.2-2' }}</td>
+          <td>{{ account.interestRate }}%</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-success': account.accountStatus === 'ACTIVE',
+              'badge-warning': account.accountStatus === 'INACTIVE',
+              'badge-danger': account.accountStatus === 'CLOSED' || account.accountStatus === 'FROZEN'
+            }">
+              {{ account.accountStatus }}
+            </span>
+          </td>
+          <td>{{ account.createdAt | date:'shortDate' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-success" (click)="updateBalance(account)" title="Update Balance">
+                <i class="fas fa-dollar-sign"></i>
+              </button>
+              <button class="btn btn-sm btn-warning" (click)="openEditForm(account)" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteAccount(account)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="accounts().length === 0" class="no-data">
+      <p>No accounts found.</p>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading()" class="loading">
+    <div class="spinner"></div>
+    <p>Loading accounts...</p>
+  </div>
+
+  <!-- Account Form Modal -->
+  <div class="modal" [class.show]="showForm()" *ngIf="showForm()">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            {{ isEditing() ? 'Edit Account' : 'Add New Account' }}
+          </h5>
+          <button type="button" class="close" (click)="closeForm()">
+            <span>&times;</span>
+          </button>
+        </div>
+        
+        <form [formGroup]="accountForm" (ngSubmit)="onSubmit()">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="memberId">Member *</label>
+              <select 
+                id="memberId"
+                formControlName="memberId"
+                class="form-control"
+                [class.is-invalid]="accountForm.get('memberId')?.invalid && accountForm.get('memberId')?.touched">
+                <option value="">Select a member</option>
+                <option *ngFor="let member of members()" [value]="member.id">
+                  {{ member.firstName }} {{ member.lastName }} ({{ member.memberNumber }})
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="accountForm.get('memberId')?.invalid && accountForm.get('memberId')?.touched">
+                Please select a member
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="accountType">Account Type *</label>
+                  <select 
+                    id="accountType"
+                    formControlName="accountType"
+                    class="form-control">
+                    <option *ngFor="let type of accountTypes" [value]="type">
+                      {{ type.replace('_', ' ') }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="accountStatus">Status *</label>
+                  <select 
+                    id="accountStatus"
+                    formControlName="accountStatus"
+                    class="form-control">
+                    <option *ngFor="let status of accountStatuses" [value]="status">
+                      {{ status }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="balance">Initial Balance *</label>
+                  <input 
+                    type="number" 
+                    id="balance"
+                    formControlName="balance"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    [class.is-invalid]="accountForm.get('balance')?.invalid && accountForm.get('balance')?.touched">
+                  <div class="invalid-feedback" *ngIf="accountForm.get('balance')?.invalid && accountForm.get('balance')?.touched">
+                    Balance must be 0 or greater
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="interestRate">Interest Rate (%) *</label>
+                  <input 
+                    type="number" 
+                    id="interestRate"
+                    formControlName="interestRate"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    [class.is-invalid]="accountForm.get('interestRate')?.invalid && accountForm.get('interestRate')?.touched">
+                  <div class="invalid-feedback" *ngIf="accountForm.get('interestRate')?.invalid && accountForm.get('interestRate')?.touched">
+                    Interest rate must be 0 or greater
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="accountForm.invalid">
+              {{ isEditing() ? 'Update' : 'Create' }} Account
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

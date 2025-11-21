@@ -1,0 +1,70 @@
+/* Inherit base styles from members.css and add account-specific styles */
+@import '../members/members.css';
+
+.currency {
+  font-weight: 600;
+  color: #28a745;
+}
+
+.badge-info {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.accounts-container .table td {
+  white-space: nowrap;
+}
+
+.accounts-container .table td.currency {
+  text-align: right;
+}
+
+/* Account type specific styling */
+.account-type-savings {
+  color: #28a745;
+}
+
+.account-type-current {
+  color: #007bff;
+}
+
+.account-type-fixed {
+  color: #6f42c1;
+}
+
+.account-type-recurring {
+  color: #fd7e14;
+}
+
+/* Balance update button styling */
+.btn-success {
+  background-color: #28a745;
+  border-color: #28a745;
+}
+
+.btn-success:hover {
+  background-color: #218838;
+  border-color: #1e7e34;
+}
+
+/* Responsive adjustments for accounts table */
+@media (max-width: 992px) {
+  .accounts-container .table {
+    font-size: 0.875rem;
+  }
+  
+  .accounts-container .table th,
+  .accounts-container .table td {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .accounts-container .table-container {
+    overflow-x: auto;
+  }
+  
+  .accounts-container .table {
+    min-width: 800px;
+  }
+}

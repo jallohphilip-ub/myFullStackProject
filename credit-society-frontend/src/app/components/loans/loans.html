@@ -1,0 +1,307 @@
+<div class="loans-container">
+  <div class="header">
+    <h2>Loans Management</h2>
+    <div class="header-actions">
+      <div class="search-box">
+        <input 
+          type="text" 
+          placeholder="Search loans..." 
+          [(ngModel)]="searchTerm"
+          (input)="searchLoans()"
+          class="form-control">
+      </div>
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        <i class="fas fa-plus"></i> Add Loan
+      </button>
+    </div>
+  </div>
+
+  <!-- Loans Table -->
+  <div class="table-container" *ngIf="!loading()">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Loan #</th>
+          <th>Member</th>
+          <th>Type</th>
+          <th>Principal</th>
+          <th>Interest Rate</th>
+          <th>Term</th>
+          <th>Monthly Payment</th>
+          <th>Outstanding</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let loan of loans()">
+          <td>{{ loan.loanNumber }}</td>
+          <td>{{ getMemberName(loan.memberId) }}</td>
+          <td>
+            <span class="badge badge-info">{{ loan.loanType }}</span>
+          </td>
+          <td class="currency">Le {{ loan.principalAmount | number:'1.2-2' }}</td>
+          <td>{{ loan.interestRate }}%</td>
+          <td>{{ loan.loanTermMonths }} months</td>
+          <td class="currency">Le {{ loan.monthlyPayment | number:'1.2-2' }}</td>
+          <td class="currency">Le {{ loan.outstandingBalance | number:'1.2-2' }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-warning': loan.loanStatus === 'PENDING',
+              'badge-info': loan.loanStatus === 'APPROVED',
+              'badge-success': loan.loanStatus === 'ACTIVE',
+              'badge-primary': loan.loanStatus === 'COMPLETED',
+              'badge-danger': loan.loanStatus === 'DEFAULTED' || loan.loanStatus === 'REJECTED'
+            }">
+              {{ loan.loanStatus }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                class="btn btn-sm btn-success" 
+                (click)="approveLoan(loan)" 
+                *ngIf="loan.loanStatus === 'PENDING'"
+                title="Approve">
+                <i class="fas fa-check"></i>
+              </button>
+              <button 
+                class="btn btn-sm btn-info" 
+                (click)="openDisbursementForm(loan)" 
+                *ngIf="loan.loanStatus === 'APPROVED'"
+                title="Disburse">
+                <i class="fas fa-money-bill-wave"></i>
+              </button>
+              <button class="btn btn-sm btn-warning" (click)="openEditForm(loan)" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteLoan(loan)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="loans().length === 0" class="no-data">
+      <p>No loans found.</p>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading()" class="loading">
+    <div class="spinner"></div>
+    <p>Loading loans...</p>
+  </div>
+
+  <!-- Loan Form Modal -->
+  <div class="modal" [class.show]="showForm()" *ngIf="showForm()">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            {{ isEditing() ? 'Edit Loan' : 'Add New Loan' }}
+          </h5>
+          <button type="button" class="close" (click)="closeForm()">
+            <span>&times;</span>
+          </button>
+        </div>
+        
+        <form [formGroup]="loanForm" (ngSubmit)="onSubmit()">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="memberId">Member *</label>
+              <select 
+                id="memberId"
+                formControlName="memberId"
+                class="form-control"
+                [class.is-invalid]="loanForm.get('memberId')?.invalid && loanForm.get('memberId')?.touched">
+                <option value="">Select a member</option>
+                <option *ngFor="let member of members()" [value]="member.id">
+                  {{ member.firstName }} {{ member.lastName }} ({{ member.memberNumber }})
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="loanForm.get('memberId')?.invalid && loanForm.get('memberId')?.touched">
+                Please select a member
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="loanType">Loan Type *</label>
+                  <select 
+                    id="loanType"
+                    formControlName="loanType"
+                    class="form-control">
+                    <option *ngFor="let type of loanTypes" [value]="type">
+                      {{ type }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="loanStatus">Status *</label>
+                  <select 
+                    id="loanStatus"
+                    formControlName="loanStatus"
+                    class="form-control">
+                    <option *ngFor="let status of loanStatuses" [value]="status">
+                      {{ status }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="principalAmount">Principal Amount ($) *</label>
+                  <input 
+                    type="number" 
+                    id="principalAmount"
+                    formControlName="principalAmount"
+                    class="form-control"
+                    min="1000"
+                    step="0.01"
+                    [class.is-invalid]="loanForm.get('principalAmount')?.invalid && loanForm.get('principalAmount')?.touched">
+                  <div class="invalid-feedback" *ngIf="loanForm.get('principalAmount')?.invalid && loanForm.get('principalAmount')?.touched">
+                    Principal amount must be at least $1,000
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="interestRate">Interest Rate (%) *</label>
+                  <input 
+                    type="number" 
+                    id="interestRate"
+                    formControlName="interestRate"
+                    class="form-control"
+                    min="0.1"
+                    max="50"
+                    step="0.01"
+                    [class.is-invalid]="loanForm.get('interestRate')?.invalid && loanForm.get('interestRate')?.touched">
+                  <div class="invalid-feedback" *ngIf="loanForm.get('interestRate')?.invalid && loanForm.get('interestRate')?.touched">
+                    Interest rate must be between 0.1% and 50%
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="loanTermMonths">Term (Months) *</label>
+                  <input 
+                    type="number" 
+                    id="loanTermMonths"
+                    formControlName="loanTermMonths"
+                    class="form-control"
+                    min="1"
+                    max="360"
+                    [class.is-invalid]="loanForm.get('loanTermMonths')?.invalid && loanForm.get('loanTermMonths')?.touched">
+                  <div class="invalid-feedback" *ngIf="loanForm.get('loanTermMonths')?.invalid && loanForm.get('loanTermMonths')?.touched">
+                    Term must be between 1 and 360 months
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="startDate">Start Date *</label>
+              <input 
+                type="date" 
+                id="startDate"
+                formControlName="startDate"
+                class="form-control"
+                [class.is-invalid]="loanForm.get('startDate')?.invalid && loanForm.get('startDate')?.touched">
+              <div class="invalid-feedback" *ngIf="loanForm.get('startDate')?.invalid && loanForm.get('startDate')?.touched">
+                Start date is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="purpose">Purpose</label>
+              <textarea 
+                id="purpose"
+                formControlName="purpose"
+                class="form-control"
+                rows="3"
+                maxlength="500"
+                placeholder="Describe the purpose of this loan..."></textarea>
+            </div>
+
+            <!-- Loan Calculation Preview -->
+            <div class="loan-preview" *ngIf="loanForm.get('principalAmount')?.value && loanForm.get('interestRate')?.value && loanForm.get('loanTermMonths')?.value">
+              <h6>Loan Preview:</h6>
+              <div class="preview-item">
+                <strong>Monthly Payment: </strong>
+                Le {{ calculateMonthlyPayment(loanForm.get('principalAmount')?.value, loanForm.get('interestRate')?.value, loanForm.get('loanTermMonths')?.value) | number:'1.2-2' }}
+              </div>
+            </div>
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="loanForm.invalid">
+              {{ isEditing() ? 'Update' : 'Create' }} Loan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disbursement Form Modal -->
+  <div class="modal" [class.show]="showDisbursementForm()" *ngIf="showDisbursementForm()">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Disburse Loan</h5>
+          <button type="button" class="close" (click)="closeForm()">
+            <span>&times;</span>
+          </button>
+        </div>
+        
+        <form [formGroup]="disbursementForm" (ngSubmit)="onDisbursement()">
+          <div class="modal-body">
+            <div class="loan-info" *ngIf="selectedLoan()">
+              <h6>Loan Details:</h6>
+              <p><strong>Loan Number:</strong> {{ selectedLoan()?.loanNumber }}</p>
+              <p><strong>Member:</strong> {{ getMemberName(selectedLoan()?.memberId!) }}</p>
+              <p><strong>Amount:</strong> Le {{ selectedLoan()?.principalAmount | number:'1.2-2' }}</p>
+            </div>
+
+            <div class="form-group">
+              <label for="accountId">Disburse to Account *</label>
+              <select 
+                id="accountId"
+                formControlName="accountId"
+                class="form-control"
+                [class.is-invalid]="disbursementForm.get('accountId')?.invalid && disbursementForm.get('accountId')?.touched">
+                <option value="">Select an account</option>
+                <option *ngFor="let account of getMemberAccounts(selectedLoan()?.memberId!)" [value]="account.id">
+                  {{ account.accountNumber }} ({{ account.accountType }}) - Le {{ account.balance | number:'1.2-2' }}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="disbursementForm.get('accountId')?.invalid && disbursementForm.get('accountId')?.touched">
+                Please select an account for disbursement
+              </div>
+            </div>
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+            <button type="submit" class="btn btn-success" [disabled]="disbursementForm.invalid">
+              Disburse Loan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

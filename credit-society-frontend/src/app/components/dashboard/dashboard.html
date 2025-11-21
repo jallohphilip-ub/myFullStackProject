@@ -1,0 +1,152 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Credit Society Dashboard</h1>
+    <p class="date">{{ getCurrentDate() }}</p>
+  </div>
+
+  <div *ngIf="loading()" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Loading dashboard data...</p>
+  </div>
+
+  <div *ngIf="!loading()" class="dashboard-content">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="card summary-card members-card">
+        <div class="card-body">
+          <div class="card-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="card-content">
+            <h3>{{ stats().totalMembers }}</h3>
+            <p>Total Members</p>
+            <small class="text-success">{{ stats().activeMembers }} active</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card summary-card accounts-card">
+        <div class="card-body">
+          <div class="card-icon">
+            <i class="fas fa-piggy-bank"></i>
+          </div>
+          <div class="card-content">
+            <h3>${{ stats().totalDeposits | number:'1.2-2' }}</h3>
+            <p>Total Deposits</p>
+            <small class="text-muted">{{ stats().totalAccounts }} accounts</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card summary-card loans-card">
+        <div class="card-body">
+          <div class="card-icon">
+            <i class="fas fa-hand-holding-usd"></i>
+          </div>
+          <div class="card-content">
+            <h3>{{ stats().totalLoans }}</h3>
+            <p>Total Loans</p>
+            <small class="text-muted">{{ stats().activeLoans }} active</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card summary-card transactions-card">
+        <div class="card-body">
+          <div class="card-icon">
+            <i class="fas fa-exchange-alt"></i>
+          </div>
+          <div class="card-content">
+            <h3>{{ stats().totalTransactions }}</h3>
+            <p>Total Transactions</p>
+            <small class="text-danger" *ngIf="stats().overdueLoans > 0">{{ stats().overdueLoans }} overdue loans</small>
+            <small class="text-success" *ngIf="stats().overdueLoans === 0">All loans current</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="action-buttons">
+            <button class="btn btn-primary" routerLink="/members">
+              <i class="fas fa-user-plus"></i> Add Member
+            </button>
+            <button class="btn btn-success" routerLink="/accounts">
+              <i class="fas fa-plus-circle"></i> New Account
+            </button>
+            <button class="btn btn-info" routerLink="/loans">
+              <i class="fas fa-money-bill-wave"></i> Process Loan
+            </button>
+            <button class="btn btn-warning" routerLink="/transactions">
+              <i class="fas fa-exchange-alt"></i> New Transaction
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="system-status">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-chart-line"></i> System Overview</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <div class="status-item">
+                <div class="status-icon text-primary">
+                  <i class="fas fa-users"></i>
+                </div>
+                <div class="status-content">
+                  <h4>{{ stats().activeMembers }}</h4>
+                  <p>Active Members</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="status-item">
+                <div class="status-icon text-success">
+                  <i class="fas fa-university"></i>
+                </div>
+                <div class="status-content">
+                  <h4>{{ stats().totalAccounts }}</h4>
+                  <p>Total Accounts</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="status-item">
+                <div class="status-icon text-info">
+                  <i class="fas fa-handshake"></i>
+                </div>
+                <div class="status-content">
+                  <h4>{{ stats().activeLoans }}</h4>
+                  <p>Active Loans</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="status-item">
+                <div class="status-icon" [class.text-danger]="stats().overdueLoans > 0" [class.text-success]="stats().overdueLoans === 0">
+                  <i class="fas fa-exclamation-triangle" *ngIf="stats().overdueLoans > 0"></i>
+                  <i class="fas fa-check-circle" *ngIf="stats().overdueLoans === 0"></i>
+                </div>
+                <div class="status-content">
+                  <h4>{{ stats().overdueLoans }}</h4>
+                  <p>Overdue Loans</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

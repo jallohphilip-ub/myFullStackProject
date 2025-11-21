@@ -1,0 +1,192 @@
+<div class="members-container">
+    <div class="header">
+        <h2>Members Management</h2>
+        <div class="header-actions">
+            <div class="search-box">
+                <input type="text" placeholder="Search members..." [(ngModel)]="searchTerm" (input)="searchMembers()"
+                    class="form-control">
+            </div>
+            <button class="btn btn-primary" (click)="openCreateForm()">
+                <i class="fas fa-plus"></i> Add Member
+            </button>
+        </div>
+    </div>
+
+    <!-- Members Table -->
+    <div class="table-container" *ngIf="!loading()">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Member #</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Join Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let member of members()">
+                    <td>{{ member.memberNumber }}</td>
+                    <td>{{ member.firstName }} {{ member.lastName }}</td>
+                    <td>{{ member.email }}</td>
+                    <td>{{ member.phoneNumber }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="{
+              'badge-success': member.memberStatus === 'ACTIVE',
+              'badge-warning': member.memberStatus === 'INACTIVE',
+              'badge-danger': member.memberStatus === 'SUSPENDED' || member.memberStatus === 'TERMINATED'
+            }">
+                            {{ member.memberStatus }}
+                        </span>
+                    </td>
+                    <td>{{ member.joinDate | date:'shortDate' }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-info" (click)="viewFinancialSummary(member)"
+                                title="Financial Summary">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" (click)="openEditForm(member)" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" (click)="deleteMember(member)" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div *ngIf="members().length === 0" class="no-data">
+            <p>No members found.</p>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="loading()" class="loading">
+        <div class="spinner"></div>
+        <p>Loading members...</p>
+    </div>
+
+    <!-- Member Form Modal -->
+    <div class="modal" [class.show]="showForm()" *ngIf="showForm()">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{ isEditing() ? 'Edit Member' : 'Add New Member' }}
+                    </h5>
+                    <button type="button" class="close" (click)="closeForm()">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <form [formGroup]="memberForm" (ngSubmit)="onSubmit()">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="firstName">First Name *</label>
+                                    <input type="text" id="firstName" formControlName="firstName" class="form-control"
+                                        [class.is-invalid]="memberForm.get('firstName')?.invalid && memberForm.get('firstName')?.touched">
+                                    <div class="invalid-feedback"
+                                        *ngIf="memberForm.get('firstName')?.invalid && memberForm.get('firstName')?.touched">
+                                        First name is required (min 2 characters)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="lastName">Last Name *</label>
+                                    <input type="text" id="lastName" formControlName="lastName" class="form-control"
+                                        [class.is-invalid]="memberForm.get('lastName')?.invalid && memberForm.get('lastName')?.touched">
+                                    <div class="invalid-feedback"
+                                        *ngIf="memberForm.get('lastName')?.invalid && memberForm.get('lastName')?.touched">
+                                        Last name is required (min 2 characters)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="email">Email *</label>
+                                    <input type="email" id="email" formControlName="email" class="form-control"
+                                        [class.is-invalid]="memberForm.get('email')?.invalid && memberForm.get('email')?.touched">
+                                    <div class="invalid-feedback"
+                                        *ngIf="memberForm.get('email')?.invalid && memberForm.get('email')?.touched">
+                                        Valid email is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="phoneNumber">Phone Number *</label>
+                                    <input type="tel" id="phoneNumber" formControlName="phoneNumber"
+                                        class="form-control"
+                                        [class.is-invalid]="memberForm.get('phoneNumber')?.invalid && memberForm.get('phoneNumber')?.touched">
+                                    <div class="invalid-feedback"
+                                        *ngIf="memberForm.get('phoneNumber')?.invalid && memberForm.get('phoneNumber')?.touched">
+                                        Valid phone number is required (10-15 digits)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Address *</label>
+                            <textarea id="address" formControlName="address" class="form-control" rows="3"
+                                [class.is-invalid]="memberForm.get('address')?.invalid && memberForm.get('address')?.touched"></textarea>
+                            <div class="invalid-feedback"
+                                *ngIf="memberForm.get('address')?.invalid && memberForm.get('address')?.touched">
+                                Address is required
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="dateOfBirth">Date of Birth *</label>
+                                    <input type="date" id="dateOfBirth" formControlName="dateOfBirth"
+                                        class="form-control"
+                                        [class.is-invalid]="memberForm.get('dateOfBirth')?.invalid && memberForm.get('dateOfBirth')?.touched">
+                                    <div class="invalid-feedback"
+                                        *ngIf="memberForm.get('dateOfBirth')?.invalid && memberForm.get('dateOfBirth')?.touched">
+                                        Date of birth is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="memberStatus">Status *</label>
+                                    <select id="memberStatus" formControlName="memberStatus" class="form-control">
+                                        <option *ngFor="let status of memberStatuses" [value]="status">
+                                            {{ status }}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+                        <button type="button" class="btn btn-success" (click)="onboardMember()" *ngIf="!isEditing()">
+                            Onboard Member
+                        </button>
+                        <button type="submit" class="btn btn-primary" [disabled]="memberForm.invalid">
+                            {{ isEditing() ? 'Update' : 'Create' }} Member
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

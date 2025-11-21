@@ -1,0 +1,114 @@
+/* Inherit base styles from members.css and add loan-specific styles */
+@import '../members/members.css';
+
+.modal-lg {
+  max-width: 800px;
+}
+
+.loan-preview {
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.loan-preview h6 {
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.preview-item {
+  margin-bottom: 5px;
+}
+
+.loan-info {
+  background-color: #e9ecef;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.loan-info h6 {
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.loan-info p {
+  margin-bottom: 5px;
+}
+
+.badge-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+/* Loan status specific colors */
+.badge-warning {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.badge-info {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.badge-success {
+  background-color: #28a745;
+  color: white;
+}
+
+.badge-danger {
+  background-color: #dc3545;
+  color: white;
+}
+
+/* Action button specific styling */
+.action-buttons .btn-success {
+  background-color: #28a745;
+}
+
+.action-buttons .btn-info {
+  background-color: #17a2b8;
+}
+
+/* Responsive table adjustments */
+@media (max-width: 1200px) {
+  .loans-container .table {
+    font-size: 0.875rem;
+  }
+  
+  .loans-container .table th,
+  .loans-container .table td {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 992px) {
+  .loans-container .table-container {
+    overflow-x: auto;
+  }
+  
+  .loans-container .table {
+    min-width: 1000px;
+  }
+  
+  .modal-lg {
+    max-width: 95%;
+  }
+}
+
+/* Form layout improvements */
+.col-md-4 {
+  flex: 0 0 33.333333%;
+  padding: 0 10px;
+}
+
+@media (max-width: 768px) {
+  .col-md-4 {
+    flex: none;
+    padding: 0;
+    margin-bottom: 15px;
+  }
+}

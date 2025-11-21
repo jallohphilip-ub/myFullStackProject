@@ -1,0 +1,126 @@
+/* Inherit base styles from members.css and add transaction-specific styles */
+@import '../members/members.css';
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.header-actions .action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.transaction-credit {
+  background-color: #28a745;
+  color: white;
+}
+
+.transaction-debit {
+  background-color: #dc3545;
+  color: white;
+}
+
+.currency.transaction-credit {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.currency.transaction-debit {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.badge-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+/* Transaction type specific styling */
+.transactions-container .table td {
+  white-space: nowrap;
+}
+
+.transactions-container .table td.currency {
+  text-align: right;
+  font-family: 'Courier New', monospace;
+}
+
+/* Modal adjustments for transaction forms */
+.transactions-container .modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* Button group styling */
+.header-actions .btn {
+  white-space: nowrap;
+}
+
+.header-actions .btn i {
+  margin-right: 5px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .transactions-container .table {
+    font-size: 0.875rem;
+  }
+  
+  .transactions-container .table th,
+  .transactions-container .table td {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 992px) {
+  .transactions-container .table-container {
+    overflow-x: auto;
+  }
+  
+  .transactions-container .table {
+    min-width: 1000px;
+  }
+  
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .header-actions .action-buttons {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+  
+  .header-actions .action-buttons {
+    flex-direction: column;
+  }
+  
+  .header-actions .action-buttons .btn {
+    width: 100%;
+  }
+}
+
+/* Form validation styling */
+.form-control.is-invalid {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.invalid-feedback {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+  color: #dc3545;
+}
